@@ -27,6 +27,10 @@ var (
 	ErrSourceMetricsError = fmt.Errorf("source metrics could not be loaded or parsed")
 )
 
+// collectionTimeGranularity is the precision of the collection time reported in insights reports.
+// It is kept coarse to reduce the risk of fingerprinting.
+const collectionTimeGranularity = 24 * time.Hour
+
 // Insights contains the insights report compiled by the collector.
 type Insights struct {
 	InsightsVersion string         `json:"insightsVersion"`
@@ -57,6 +61,7 @@ type Collector interface {
 	//
 	// Note that duplicity checks and the timestamp in the file name is based on the current time,
 	// not the collection time of the Insights report passed.
+	// The collection time of the written report is floored to the start of the UTC day.
 	Write(insights Insights, period uint32, force, dryRun bool) error
 }
 
@@ -194,9 +199,15 @@ func (c collector) Compile() (insights Insights, err error) {
 //
 // Note that duplicity checks and the timestamp in the file name is based on the current time,
 // not the collection time of the Insights report passed.
+// The collection time of the written report is floored to the start of the UTC day.
 func (c collector) Write(insights Insights, period uint32, force, dryRun bool) (err error) {
 	c.log.Debug("Writing data", "period", period, "force", force, "dryRun", dryRun)
 	defer decorate.OnError(&err, "insights write failed")
+
+	// Reports may be provided externally with a precise collection time, so coarsen it here as well.
+	if insights.CollectionTime != 0 {
+		insights.CollectionTime = floorCollectionTime(insights.CollectionTime)
+	}
 
 	data, err := json.Marshal(insights)
 	if err != nil {
@@ -214,12 +225,7 @@ func (c collector) Write(insights Insights, period uint32, force, dryRun bool) (
 		data = constants.OptOutPayload
 	}
 
-	time := insights.CollectionTime
-	if time == 0 {
-		time = c.time // If no collection time is provided (zero value), use the current time
-	}
-
-	if err := c.handleDuplicates(force, dryRun, time, period); err != nil {
+	if err := c.handleDuplicates(force, dryRun, c.time, period); err != nil {
 		return err
 	}
 
@@ -232,7 +238,7 @@ func (c collector) Write(insights Insights, period uint32, force, dryRun bool) (
 		return fmt.Errorf("failed to create directories: %v", err)
 	}
 
-	if err := c.write(data, time); err != nil {
+	if err := c.write(data, c.time); err != nil {
 		return fmt.Errorf("failed to write insights report: %v", err)
 	}
 
@@ -312,7 +318,7 @@ func (c collector) duplicateExists(time int64, period uint32) (bool, error) {
 func (c collector) compile() (Insights, error) {
 	insights := Insights{
 		InsightsVersion: constants.Version,
-		CollectionTime:  c.time,
+		CollectionTime:  floorCollectionTime(c.time),
 	}
 
 	// Collect system information.
@@ -330,6 +336,12 @@ func (c collector) compile() (Insights, error) {
 	insights.SourceMetrics = metrics
 
 	return insights, nil
+}
+
+// floorCollectionTime floors a Unix timestamp to the collection time granularity.
+// Truncation operates on absolute time, so day granularity aligns to UTC midnight regardless of local timezone.
+func floorCollectionTime(t int64) int64 {
+	return time.Unix(t, 0).Truncate(collectionTimeGranularity).Unix()
 }
 
 // getSourceMetrics loads source specific metrics.

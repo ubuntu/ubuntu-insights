@@ -30,7 +30,7 @@ Ubuntu Insights is divided into two components:
 ```json
 {
   "insightsVersion": "Dev",
-  "collectionTime": 1748013676,
+  "collectionTime": 1747958400,
   "systemInfo": {
     "hardware": {
       "product": {
@@ -145,7 +145,7 @@ Ubuntu Insights is divided into two components:
 ```json
 {
   "insightsVersion": "Dev",
-  "collectionTime": 1748012492,
+  "collectionTime": 1747958400,
   "systemInfo": {
     "hardware": {
       "cpu": {

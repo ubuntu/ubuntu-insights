@@ -1,5 +1,6 @@
-ubuntu-insights (1.0.2ubuntu) UNRELEASED; urgency=medium
+ubuntu-insights (1.1.0ubuntu) UNRELEASED; urgency=medium
 
+  * Floor collection time to the start of the UTC day (LP: #2191163)
   * Go dependency updates
 
  -- Kat Kuo <kat.kuo@canonical.com>  Thu, 15 Oct 2026 17:10:02 -0400
