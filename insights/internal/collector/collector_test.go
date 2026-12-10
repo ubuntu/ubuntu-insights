@@ -206,6 +206,10 @@ func TestCompile(t *testing.T) {
 		"Consent False": {
 			consentM: cFalse,
 		},
+		"Floors collection time to the start of the UTC day": {
+			consentM: cTrue,
+			time:     1748013676,
+		},
 
 		// Error cases
 		"Non-existent source metrics file": {
@@ -369,6 +373,12 @@ func TestWrite(t *testing.T) {
 			force:      true,
 			maxReports: 5,
 			time:       25,
+		},
+		"Floors report collection time but names file with collector time": {
+			period:     1,
+			maxReports: 5,
+			time:       1748013676,
+			insights:   collector.Insights{CollectionTime: 1748012492},
 		},
 
 		// Error cases
