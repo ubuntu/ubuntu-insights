@@ -514,8 +514,8 @@ func parsePListValue(start xml.StartElement, dec *xml.Decoder) (any, error) {
 	}
 }
 
-var screenResolutionRegex *regexp.Regexp = regexp.MustCompile(`^([0-9]+)\s*x\s*([0-9]+)\s*@\s*([0-9]+(?:\.[0-9]+)?)\s*Hz\s*$`)
-var screenPhysicalRegex *regexp.Regexp = regexp.MustCompile(`^\s*spdisplays_([0-9]+x[0-9]+).*$`)
+var screenResolutionRegex = regexp.MustCompile(`^([0-9]+)\s*x\s*([0-9]+)\s*@\s*([0-9]+(?:\.[0-9]+)?)\s*Hz\s*$`)
+var screenPhysicalRegex = regexp.MustCompile(`^\s*spdisplays_([0-9]+x[0-9]+).*$`)
 
 func (s Collector) collectScreens(platform.Info) ([]screen, error) {
 	stdout, stderr, err := cmdutils.RunWithTimeout(context.Background(), 15*time.Second, s.platform.screenCmd[0], s.platform.screenCmd[1:]...)
