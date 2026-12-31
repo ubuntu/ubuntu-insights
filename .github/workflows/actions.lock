@@ -21,7 +21,7 @@ workflows:
         - 'actions/upload-artifact@v7.0.2'
         - 'canonical/desktop-engineering@main'
         - 'canonical/desktop-engineering@v2'
-        - 'codecov/codecov-action@v7.1.1'
+        - 'codecov/codecov-action@v7.2.0'
         - 'tiobe/tics-github-action@v4.2.0'
     '.github/workflows/systemd-verify.yaml':
         - 'actions/checkout@v7.0.1'
@@ -103,9 +103,9 @@ dependencies:
         commit: 'sha1-25c036d6aa7fd68c4d980887ad2c0fb122234cd0'
         owner_id: 53057619
         repo_id: 569963336
-    'codecov/codecov-action@v7.1.1':
-        ref: 'v7.1.1'
-        commit: 'sha1-303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
+    'codecov/codecov-action@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-84b928902c8a96b3233d9019a0c1384c2a593d32'
         owner_id: 8226205
         repo_id: 200299178
         uses:
